@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
-import { MessagesSquare } from 'lucide-react';
+import { MessagesSquare, ShieldCheck } from 'lucide-react';
 import { ChatWindow } from '@/components/chat/ChatWindow';
 import { ChatInput } from '@/components/chat/ChatInput';
 import { useChatStore } from '@/store/useChatStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 export function ChatPage() {
   const user = useAuthStore((s) => s.user);
@@ -23,19 +25,27 @@ export function ChatPage() {
   const messages = conv?.mensajes ?? [];
 
   return (
-    <div className="max-w-3xl mx-auto h-[calc(100vh-9rem)] flex flex-col">
-      <div className="mb-4 flex items-center gap-2">
-        <div className="w-9 h-9 rounded-lg bg-brand-700 text-white grid place-items-center">
-          <MessagesSquare size={18} />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-ink-900">Chat con TutorIA</h1>
-          <p className="text-xs text-ink-500">
-            Disponible 24/7. Si detectamos que lo necesitas, avisaremos a un tutor.
-          </p>
-        </div>
-      </div>
-      <Card className="flex-1 flex flex-col overflow-hidden">
+    <div className="mx-auto flex h-[calc(100vh-9rem)] max-w-3xl flex-col gap-5">
+      <PageHeader
+        eyebrow="Asistente"
+        title={
+          <span className="inline-flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-ink text-paper">
+              <MessagesSquare size={18} strokeWidth={1.75} />
+            </span>
+            Chat con TutorIA
+          </span>
+        }
+        description="Disponible 24/7. Si detectamos que lo necesitas, avisaremos a un tutor."
+        actions={
+          <Badge variant="sage" dot>
+            <ShieldCheck size={11} className="mr-0.5" />
+            Confidencial
+          </Badge>
+        }
+      />
+
+      <Card padded={false} className="flex flex-1 flex-col overflow-hidden border-ink-line/60 shadow-paper">
         <ChatWindow messages={messages} loading={loading} />
         <ChatInput onSend={sendMessage} loading={loading} />
       </Card>

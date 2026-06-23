@@ -3,70 +3,380 @@
 @tailwind utilities;
 
 @layer base {
-  html, body, #root {
+  :root {
+    color-scheme: light;
+    --shadow-paper: 0 1px 2px 0 rgba(60, 40, 20, 0.05), 0 1px 1px 0 rgba(60, 40, 20, 0.03);
+    --shadow-lifted: 0 4px 12px -2px rgba(60, 40, 20, 0.08), 0 2px 4px -1px rgba(60, 40, 20, 0.04);
+  }
+
+  html,
+  body,
+  #root {
     height: 100%;
   }
-  body {
-    @apply bg-ink-50 text-ink-800 font-sans antialiased;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight text-ink;
+  }
+
+  ::selection {
+    background: theme('colors.iris.200');
+    color: theme('colors.iris.900');
+  }
+
+  *:focus {
+    outline: none;
+  }
+
   *:focus-visible {
-    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white rounded;
+    @apply outline-none ring-2 ring-iris-500/50 ring-offset-2 ring-offset-paper;
+  }
+
+  *:focus:not(:focus-visible) {
+    ring: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  [role='button']:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-none ring-2 ring-iris-500/60 ring-offset-2 ring-offset-paper;
+  }
+
+  /* Custom scrollbar (warm) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.ink.faint') transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: theme('colors.ink.faint');
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.ink.muted');
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  /* === Eyebrow label (small uppercase, used in section headers) === */
+  .eyebrow {
+    @apply text-2xs font-semibold uppercase tracking-eyebrow text-ink-muted;
   }
+
+  /* === Display heading (large editorial) === */
+  .display-1 {
+    @apply font-display text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.05] tracking-tight;
+  }
+
+  .display-2 {
+    @apply font-display text-3xl sm:text-4xl font-medium leading-[1.1] tracking-tight;
+  }
+
+  /* === Paper card === */
+  .paper-card {
+    @apply rounded-card bg-surface border border-ink-line/70 shadow-paper;
+  }
+
+  .paper-card-sunk {
+    @apply rounded-card bg-paper-deep/60 border border-ink-line/70;
+  }
+
+  /* === Subtle dotted grid background (for empty states / hero decorations) === */
+  .bg-grid-soft {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(31, 27, 22, 0.06) 1px,
+      transparent 0
+    );
+    background-size: 22px 22px;
+  }
+
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.08 0 0 0 0 0.18 0 0 0 0.32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  /* === Ambient background: dot grid + two soft iris glows ===
+     Las dos glows se mantienen fijas al viewport (no al documento)
+     para que la "luz ambiental" se sienta coherente al hacer scroll. */
+  .bg-pattern {
+    background-color: theme('colors.paper.DEFAULT');
+    background-image:
+      radial-gradient(
+        ellipse 70% 50% at 100% 0%,
+        rgba(56, 76, 255, 0.10),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse 60% 45% at 0% 100%,
+        rgba(56, 76, 255, 0.07),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 1px 1px,
+        rgba(11, 16, 41, 0.07) 1px,
+        transparent 0
+      );
+    background-size:
+      100% 100%,
+      100% 100%,
+      24px 24px;
+    background-position:
+      top right,
+      bottom left,
+      0 0;
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-attachment: fixed, fixed, fixed;
+  }
+
+  /* Variante "más vivo" para hero/login (cuando se quiere más energía) */
+  .bg-pattern-vivid {
+    background-color: theme('colors.paper.DEFAULT');
+    background-image:
+      radial-gradient(
+        ellipse 55% 45% at 85% 10%,
+        rgba(56, 76, 255, 0.16),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse 50% 40% at 10% 90%,
+        rgba(56, 76, 255, 0.12),
+        transparent 60%
+      ),
+      radial-gradient(
+        circle at 1px 1px,
+        rgba(11, 16, 41, 0.08) 1px,
+        transparent 0
+      );
+    background-size:
+      100% 100%,
+      100% 100%,
+      22px 22px;
+    background-position:
+      top right,
+      bottom left,
+      0 0;
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-attachment: fixed, fixed, fixed;
+  }
+
+  /* === Button base === */
+  .btn-base {
+    @apply inline-flex items-center justify-center gap-2 font-sans font-semibold
+           text-sm leading-none whitespace-nowrap
+           rounded-lg
+           transition-all duration-200 ease-smooth
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris-500/60
+           focus-visible:ring-offset-2 focus-visible:ring-offset-paper
+           active:scale-[0.98]
+           min-h-[40px];
+  }
+
   .btn-primary {
-    @apply btn bg-brand-700 text-white hover:bg-brand-800;
+    @apply btn-base bg-ink text-paper hover:bg-ink-soft px-4 py-2.5;
   }
+
   .btn-secondary {
-    @apply btn bg-white text-ink-700 border border-ink-200 hover:bg-ink-50;
+    @apply btn-base bg-surface text-ink border border-ink-line hover:border-ink hover:bg-paper px-4 py-2.5;
   }
-  .btn-danger {
-    @apply btn bg-alert-high text-white hover:bg-red-700;
+
+  .btn-iris {
+    @apply btn-base bg-iris-500 text-white hover:bg-iris-600 shadow-lifted px-4 py-2.5;
   }
+
   .btn-ghost {
-    @apply btn text-ink-700 hover:bg-ink-100;
+    @apply btn-base text-ink-soft hover:bg-paper-deep hover:text-ink px-3 py-2 min-h-[36px];
   }
-  .input {
-    @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm placeholder:text-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none;
+
+  .btn-danger {
+    @apply btn-base bg-risk-high text-white hover:bg-red-800 px-4 py-2.5;
   }
-  .label {
-    @apply block text-sm font-medium text-ink-700 mb-1;
+
+  .btn-sm {
+    @apply text-xs px-3 py-1.5 min-h-[32px];
   }
-  .card {
-    @apply bg-white rounded-xl shadow-card border border-ink-100;
+
+  .btn-icon {
+    @apply btn-base p-2 min-h-[40px] min-w-[40px] text-ink-soft hover:text-ink hover:bg-paper-deep;
   }
-  .card-padded {
-    @apply card p-5;
+
+  /* === Form fields === */
+  .field-label {
+    @apply block text-xs font-semibold uppercase tracking-eyebrow text-ink-muted mb-1.5;
   }
+
+  .field-input {
+    @apply w-full rounded-lg border border-ink-line bg-surface
+           px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint
+           transition-shadow duration-200
+           focus:border-iris-500 focus:ring-2 focus:ring-iris-500/25 focus:outline-none
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .field-textarea {
+    @apply field-input min-h-[88px] resize-y leading-relaxed;
+  }
+
+  .field-select {
+    @apply field-input appearance-none bg-white pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%237C6F64' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+  }
+
+  .field-error {
+    @apply mt-1.5 flex items-center gap-1.5 text-xs font-medium text-risk-high;
+  }
+
+  .field-helper {
+    @apply mt-1.5 text-xs text-ink-muted;
+  }
+
+  /* === Chip / Tag (used for filter pills, suggestions) === */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-line
+           bg-surface px-3 py-1 text-xs font-medium text-ink-soft
+           transition-all duration-200
+           hover:border-ink-muted hover:text-ink
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris-500/50;
+  }
+
+  .chip-active {
+    @apply border-ink bg-ink text-paper hover:border-ink hover:text-paper;
+  }
+
+  .chip-brand {
+    @apply border-iris-300 bg-iris-50 text-iris-700;
+  }
+
+  .chip-sage {
+    @apply border-sage-300 bg-sage-50 text-sage-700;
+  }
+
+  .chip-dusk {
+    @apply border-dusk-300 bg-dusk-50 text-dusk-700;
+  }
+
+  /* === Badges === */
   .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-2xs font-semibold uppercase tracking-eyebrow;
   }
-  .scrollbar-thin {
-    scrollbar-width: thin;
+
+  /* === Divider === */
+  .divider-soft {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-ink-line to-transparent;
   }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+
+  /* === Surface utilities === */
+  .surface-warm {
+    @apply bg-paper-deep/40 border border-ink-line/60 rounded-card;
   }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    @apply bg-ink-300 rounded;
+
+  .surface-warm-sunk {
+    @apply bg-paper-deep/70 border border-ink-line/60 rounded-card;
+  }
+
+  /* === Decorative dashed underline (used for hero accent) === */
+  .dashed-underline {
+    background-image: linear-gradient(
+      to right,
+      currentColor 50%,
+      transparent 50%
+    );
+    background-size: 8px 1px;
+    background-repeat: repeat-x;
+    background-position: bottom;
+    padding-bottom: 0.15em;
   }
 }
 
-.markdown {
-  @apply text-ink-800 leading-relaxed text-sm;
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .mask-fade-r {
+    mask-image: linear-gradient(to right, black 80%, transparent 100%);
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+  }
 }
-.markdown h1 { @apply text-2xl font-bold text-ink-900 mt-4 mb-2; }
-.markdown h2 { @apply text-xl font-bold text-ink-900 mt-3 mb-2; }
-.markdown h3 { @apply text-lg font-semibold text-ink-900 mt-2 mb-1; }
-.markdown p { @apply my-2; }
-.markdown ul { @apply list-disc pl-5 my-2; }
-.markdown ol { @apply list-decimal pl-5 my-2; }
-.markdown strong { @apply font-semibold text-ink-900; }
-.markdown code { @apply bg-ink-100 px-1 py-0.5 rounded text-xs font-mono; }
-.markdown li { @apply my-1; }
+
+/* === Markdown prose (used in SummaryView) === */
+.prose-tutoria {
+  @apply text-ink leading-relaxed text-[0.95rem];
+}
+.prose-tutoria > * + * {
+  margin-top: 0.75em;
+}
+.prose-tutoria h2 {
+  @apply font-display text-xl font-semibold tracking-tight mt-5 mb-1;
+}
+.prose-tutoria h3 {
+  @apply font-display text-lg font-semibold tracking-tight mt-4 mb-1;
+}
+.prose-tutoria p {
+  @apply text-ink-soft;
+}
+.prose-tutoria strong {
+  @apply font-semibold text-ink;
+}
+.prose-tutoria code {
+  @apply font-mono text-[0.85em] bg-paper-deep px-1.5 py-0.5 rounded text-ink;
+}
+.prose-tutoria ul {
+  @apply list-disc pl-5 space-y-1;
+}
+.prose-tutoria ol {
+  @apply list-decimal pl-5 space-y-1;
+}
+.prose-tutoria blockquote {
+  @apply border-l-2 border-iris-400 pl-4 italic text-ink-muted;
+}
+.prose-tutoria li::marker {
+  color: theme('colors.iris.500');
+}

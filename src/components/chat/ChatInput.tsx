@@ -1,11 +1,12 @@
-import { useState, type FormEvent } from 'react';
-import { Send } from 'lucide-react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Send, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 const SUGERENCIAS = [
-  'Hola',
-  '¿Cuál es el horario de tutoría?',
-  'Explícame la Ley de Ohm',
-  'Estoy muy cansado',
+  { label: 'Hola', icon: '👋' },
+  { label: '¿Cuál es el horario de tutoría?', icon: '📅' },
+  { label: 'Explícame la Ley de Ohm', icon: '⚡' },
+  { label: 'Estoy muy cansado', icon: '💙' },
 ];
 
 export function ChatInput({
@@ -16,49 +17,82 @@ export function ChatInput({
   loading: boolean;
 }) {
   const [texto, setTexto] = useState('');
+  const taRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
     const t = texto.trim();
-    if (!t) return;
+    if (!t || loading) return;
     setTexto('');
+    if (taRef.current) taRef.current.style.height = 'auto';
     await onSend(t);
+  };
+
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      submit();
+    }
   };
 
   return (
     <form
       onSubmit={submit}
-      className="border-t border-ink-100 bg-white p-3 sm:p-4"
+      className="border-t border-ink-line/60 bg-surface p-3 sm:p-4"
     >
-      <div className="flex gap-2 mb-2 flex-wrap">
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        <span className="eyebrow mr-1 inline-flex items-center gap-1">
+          <Sparkles size={10} /> Sugerencias
+        </span>
         {SUGERENCIAS.map((s) => (
           <button
             type="button"
-            key={s}
-            onClick={() => setTexto(s)}
-            className="text-xs text-ink-600 hover:text-ink-900 bg-ink-50 hover:bg-ink-100 border border-ink-200 rounded-full px-3 py-1"
+            key={s.label}
+            onClick={() => {
+              setTexto(s.label);
+              taRef.current?.focus();
+            }}
+            className="chip"
           >
-            {s}
+            <span aria-hidden>{s.icon}</span>
+            {s.label}
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-2">
-        <input
+      <div className="flex items-end gap-2">
+        <label htmlFor="chat-input" className="sr-only">
+          Escribe un mensaje
+        </label>
+        <textarea
+          id="chat-input"
+          ref={taRef}
           value={texto}
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => {
+            setTexto(e.target.value);
+            e.target.style.height = 'auto';
+            e.target.style.height = `${Math.min(160, e.target.scrollHeight)}px`;
+          }}
+          onKeyDown={onKey}
           placeholder="Escribe un mensaje para TutorIA…"
-          className="input"
+          className="field-textarea flex-1 max-h-40 resize-none py-3"
+          rows={1}
           disabled={loading}
+          aria-label="Mensaje para TutorIA"
         />
-        <button
+        <Button
           type="submit"
           disabled={loading || !texto.trim()}
-          className="btn-primary"
+          loading={loading}
+          loadingLabel="Enviando"
+          leftIcon={<Send size={15} />}
+          className="self-stretch sm:self-end"
         >
-          <Send size={16} />
           <span className="hidden sm:inline">Enviar</span>
-        </button>
+        </Button>
       </div>
+      <p className="mt-2 text-[10px] text-ink-faint">
+        Enter para enviar · Shift+Enter para nueva línea
+      </p>
     </form>
   );
 }

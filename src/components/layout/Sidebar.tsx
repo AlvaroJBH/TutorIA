@@ -8,22 +8,66 @@ import {
   UserCircle,
   GraduationCap,
   X,
+  LogOut,
+  Sparkles,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { Role } from '@/types/user';
+import { LogoMark } from '@/components/ui/Logo';
+import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 
-const NAV: Array<{
+type NavItem = {
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
   roles: Role[];
-}> = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['estudiante', 'tutor'] },
-  { to: '/sintesis', label: 'Síntesis y Flashcards', icon: FileText, roles: ['estudiante'] },
-  { to: '/chat', label: 'Chat IA', icon: MessagesSquare, roles: ['estudiante'] },
-  { to: '/alertas', label: 'Alertas', icon: AlertTriangle, roles: ['tutor'] },
-  { to: '/redes-apoyo', label: 'Redes de Apoyo', icon: Users, roles: ['estudiante'] },
-  { to: '/perfil', label: 'Perfil', icon: UserCircle, roles: ['estudiante', 'tutor'] },
+  description: string;
+};
+
+const NAV: NavItem[] = [
+  {
+    to: '/dashboard',
+    label: 'Panel',
+    icon: LayoutDashboard,
+    roles: ['estudiante', 'tutor'],
+    description: 'Resumen general',
+  },
+  {
+    to: '/sintesis',
+    label: 'Síntesis y Flashcards',
+    icon: FileText,
+    roles: ['estudiante'],
+    description: 'Documentos y estudio',
+  },
+  {
+    to: '/chat',
+    label: 'Chat IA',
+    icon: MessagesSquare,
+    roles: ['estudiante'],
+    description: 'Asistente empático',
+  },
+  {
+    to: '/alertas',
+    label: 'Alertas',
+    icon: AlertTriangle,
+    roles: ['tutor'],
+    description: 'Riesgo y seguimiento',
+  },
+  {
+    to: '/redes-apoyo',
+    label: 'Redes de apoyo',
+    icon: Users,
+    roles: ['estudiante'],
+    description: 'Compañeros y grupos',
+  },
+  {
+    to: '/perfil',
+    label: 'Perfil',
+    icon: UserCircle,
+    roles: ['estudiante', 'tutor'],
+    description: 'Tu cuenta',
+  },
 ];
 
 export function Sidebar({
@@ -38,32 +82,47 @@ export function Sidebar({
   const navigate = useNavigate();
   const role = user?.role;
 
+  const visible = NAV.filter((item) => (role ? item.roles.includes(role) : false));
+
   return (
     <>
-      {/* Overlay en mobile */}
-      <div
-        className={`fixed inset-0 bg-black/30 z-30 lg:hidden transition-opacity ${
-          open ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
+      {/* Mobile overlay */}
+      <button
+        type="button"
+        aria-label="Cerrar menú"
         onClick={onClose}
+        className={[
+          'fixed inset-0 z-30 bg-ink/30 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
+          open ? 'opacity-100' : 'pointer-events-none opacity-0',
+        ].join(' ')}
+        tabIndex={open ? 0 : -1}
       />
+
       <aside
-        className={`fixed lg:static z-40 inset-y-0 left-0 w-64 bg-white border-r border-ink-100 flex flex-col transform transition-transform ${
-          open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        }`}
+        aria-label="Navegación principal"
+        className={[
+          'fixed inset-y-0 left-0 z-40 w-72 border-r border-ink-line/60 bg-surface',
+          'flex flex-col transition-transform duration-300 ease-smooth',
+          'lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
+          'shadow-lifted lg:shadow-none',
+          open ? 'translate-x-0' : '-translate-x-full',
+        ].join(' ')}
       >
-        <div className="h-16 flex items-center justify-between px-5 border-b border-ink-100">
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-brand-700 text-white grid place-items-center">
-              <GraduationCap size={20} />
-            </div>
+        {/* Brand */}
+        <div className="flex items-center justify-between border-b border-ink-line/60 px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <LogoMark className="h-9 w-9 text-ink" />
             <div>
-              <p className="text-sm font-bold text-ink-900 leading-tight">TutorIA</p>
-              <p className="text-[10px] text-ink-500 uppercase tracking-wider">IESTP Huaycán</p>
+              <p className="font-display text-base font-semibold leading-none tracking-tight">
+                TutorIA
+              </p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-eyebrow text-ink-muted">
+                IESTP Huaycán
+              </p>
             </div>
           </div>
           <button
-            className="lg:hidden p-1 text-ink-500 hover:text-ink-700"
+            className="btn-icon lg:hidden"
             onClick={onClose}
             aria-label="Cerrar menú"
           >
@@ -71,49 +130,109 @@ export function Sidebar({
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-4 px-3 scrollbar-thin">
+        {/* Nav */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          <p className="eyebrow px-3 pb-2">Navegación</p>
           <ul className="space-y-1">
-            {NAV.filter((item) => (role ? item.roles.includes(role) : false)).map(
-              (item) => {
-                const Icon = item.icon;
-                return (
-                  <li key={item.to}>
-                    <NavLink
-                      to={item.to}
-                      onClick={onClose}
-                      className={({ isActive }) =>
-                        `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                          isActive
-                            ? 'bg-brand-50 text-brand-800'
-                            : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'
-                        }`
-                      }
-                    >
-                      <Icon size={18} />
-                      <span>{item.label}</span>
-                    </NavLink>
-                  </li>
-                );
-              },
-            )}
+            {visible.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      [
+                        'group relative flex items-start gap-3 rounded-lg px-3 py-2.5',
+                        'transition-all duration-200',
+                        isActive
+                          ? 'bg-ink text-paper shadow-paper'
+                          : 'text-ink-soft hover:bg-paper-deep hover:text-ink',
+                      ].join(' ')
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span
+                          className={[
+                            'mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md transition-colors',
+                            isActive
+                              ? 'bg-paper/15 text-paper'
+                              : 'bg-paper-deep text-ink-muted group-hover:text-ink',
+                          ].join(' ')}
+                        >
+                          <Icon size={15} strokeWidth={1.75} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold leading-tight">
+                            {item.label}
+                          </span>
+                          <span
+                            className={[
+                              'mt-0.5 block text-[11px] leading-tight',
+                              isActive ? 'text-paper/65' : 'text-ink-muted',
+                            ].join(' ')}
+                          >
+                            {item.description}
+                          </span>
+                        </span>
+                        {isActive && (
+                          <span
+                            aria-hidden
+                            className="absolute right-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-iris-400"
+                          />
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        <div className="border-t border-ink-100 p-3">
-          <button
-            onClick={() => {
-              logout();
-              navigate('/login');
-            }}
-            className="w-full text-left text-sm text-ink-600 hover:text-ink-900 px-3 py-2 rounded-lg hover:bg-ink-50"
-          >
-            Cerrar sesión
-          </button>
-          <p className="text-[10px] text-ink-400 px-3 mt-2">
-            Prototipo v0.1 · Datos simulados
-          </p>
-        </div>
+        {/* User block */}
+        {user && (
+          <div className="border-t border-ink-line/60 px-3 py-3">
+            <div className="surface-warm mb-3 flex items-center gap-3 px-3 py-2.5">
+              <Avatar name={user.nombre} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold leading-tight">
+                  {user.nombre}
+                </p>
+                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-muted">
+                  <Badge
+                    variant={user.role === 'tutor' ? 'dusk' : 'brand'}
+                    className="!text-[9px]"
+                  >
+                    {user.role}
+                  </Badge>
+                  {user.ciclo ? (
+                    <span className="font-mono">ciclo {user.ciclo}</span>
+                  ) : null}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+              className="btn-ghost w-full justify-start"
+            >
+              <LogOut size={15} />
+              <span>Cerrar sesión</span>
+            </button>
+            <p className="mt-2 flex items-center gap-1 px-1 text-[10px] text-ink-faint">
+              <Sparkles size={10} />
+              Prototipo v0.2 · Datos simulados
+            </p>
+          </div>
+        )}
       </aside>
     </>
   );
 }
+
+// keeps the import alive without warning
+void GraduationCap;

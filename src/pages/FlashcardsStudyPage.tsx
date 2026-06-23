@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock } from 'lucide-react';
 import { format, parseISO, isBefore } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { FlashcardView } from '@/components/sintesis/FlashcardView';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
 import { useDocumentStore } from '@/store/useDocumentStore';
 import type { Flashcard } from '@/types/flashcard';
 import type { Calidad } from '@/lib/spacedRepetition';
@@ -29,13 +31,13 @@ export function FlashcardsStudyPage() {
 
   if (!doc) {
     return (
-      <div className="max-w-3xl mx-auto">
+      <div className="mx-auto max-w-3xl">
         <EmptyState
           title="Documento no encontrado"
           description="Vuelve a la página de síntesis para seleccionar un documento."
           action={
-            <Link to="/sintesis" className="btn-primary">
-              <ArrowLeft size={14} /> Volver a Síntesis
+            <Link to="/sintesis" className="contents">
+              <Button leftIcon={<ArrowLeft size={14} />}>Volver a Síntesis</Button>
             </Link>
           }
         />
@@ -45,13 +47,13 @@ export function FlashcardsStudyPage() {
 
   if (cards.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto">
+      <div className="mx-auto max-w-3xl">
         <EmptyState
           title="Aún no hay flashcards"
           description="Genera flashcards de este documento desde la página de Síntesis."
           action={
-            <Link to="/sintesis" className="btn-primary">
-              <ArrowLeft size={14} /> Volver a Síntesis
+            <Link to="/sintesis" className="contents">
+              <Button leftIcon={<ArrowLeft size={14} />}>Volver a Síntesis</Button>
             </Link>
           }
         />
@@ -61,20 +63,20 @@ export function FlashcardsStudyPage() {
 
   if (queue.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto">
+      <div className="mx-auto max-w-3xl">
         <Card padded>
-          <div className="flex flex-col items-center text-center py-8">
-            <div className="w-12 h-12 rounded-full bg-green-50 text-green-700 grid place-items-center">
-              <CheckCircle2 size={24} />
+          <div className="flex flex-col items-center py-8 text-center">
+            <div className="grid h-14 w-14 place-items-center rounded-full bg-sage-50 text-sage-700">
+              <CheckCircle2 size={26} strokeWidth={1.5} />
             </div>
-            <h2 className="text-lg font-semibold text-ink-900 mt-3">
-              ¡No tienes tarjetas pendientes por hoy!
+            <h2 className="mt-4 font-display text-2xl font-medium tracking-tight">
+              ¡No tienes tarjetas pendientes!
             </h2>
-            <p className="text-sm text-ink-500 mt-1">
+            <p className="mt-2 text-sm text-ink-muted">
               Vuelve más tarde para repasar las tarjetas programadas.
             </p>
-            <Link to="/sintesis" className="btn-primary mt-4">
-              <ArrowLeft size={14} /> Volver a Síntesis
+            <Link to="/sintesis" className="mt-5">
+              <Button leftIcon={<ArrowLeft size={14} />}>Volver a Síntesis</Button>
             </Link>
           </div>
         </Card>
@@ -90,23 +92,28 @@ export function FlashcardsStudyPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <Link
           to="/sintesis"
-          className="text-sm text-ink-500 hover:text-ink-700 inline-flex items-center gap-1"
+          className="inline-flex items-center gap-1 text-sm text-ink-muted transition-colors hover:text-ink"
         >
           <ArrowLeft size={14} /> Volver a Síntesis
         </Link>
-        <h1 className="text-2xl font-bold text-ink-900 mt-2">
-          {doc.nombre}
-        </h1>
-        <p className="text-sm text-ink-500 mt-1">
-          {doc.cursoAsociado} · {due.length} pendiente(s) · {remaining.length} programado(s)
+        <h1 className="mt-3 display-2 text-balance">{doc.nombre}</h1>
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
+          <span>{doc.cursoAsociado}</span>
+          <span className="text-ink-faint">·</span>
+          <Badge variant="risk">{due.length} pendiente(s)</Badge>
+          <Badge variant="dusk">{remaining.length} programado(s)</Badge>
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-faint">
+            <Clock size={11} />
+            {format(parseISO(current.proximaRevision), "d 'de' MMMM", { locale: es })}
+          </span>
         </p>
       </div>
 
-      <Card padded>
+      <Card padded reveal>
         <FlashcardView
           card={current}
           onReview={onReview}
@@ -114,10 +121,6 @@ export function FlashcardsStudyPage() {
           total={queue.length}
         />
       </Card>
-
-      <div className="text-xs text-ink-400 text-center">
-        Tarjeta generada el {format(parseISO(current.proximaRevision), "d 'de' MMMM", { locale: es })}
-      </div>
     </div>
   );
 }

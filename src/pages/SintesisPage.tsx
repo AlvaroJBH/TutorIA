@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { FileText, Sparkles, ArrowUpRight } from 'lucide-react';
 import { DocumentUploader } from '@/components/sintesis/DocumentUploader';
 import { DocumentList } from '@/components/sintesis/DocumentList';
 import { SummaryView } from '@/components/sintesis/SummaryView';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Button } from '@/components/ui/Button';
 import { useDocumentStore } from '@/store/useDocumentStore';
 import type { DocumentFile } from '@/types/document';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 export function SintesisPage() {
   const documents = useDocumentStore((s) => s.documents);
@@ -26,6 +30,13 @@ export function SintesisPage() {
     if (doc) setActiveDocId(doc.id);
   };
 
+  const onViewSummary = (d: DocumentFile) => {
+    setActiveDocId(d.id);
+    document
+      .getElementById('summary-panel')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const onGenerateSummary = async (d: DocumentFile) => {
     setLoadingId(d.id);
     setActiveDocId(d.id);
@@ -40,45 +51,69 @@ export function SintesisPage() {
   };
 
   const activeSummary = activeDocId ? summaries[activeDocId] : null;
+  const activeDoc = activeDocId ? documents.find((d) => d.id === activeDocId) : null;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-900">Síntesis y Flashcards</h1>
-        <p className="text-sm text-ink-500 mt-1">
-          Sube tus materiales de clase y obtén un resumen automático y tarjetas
-          de estudio con repetición espaciada.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Estudio asistido"
+        title="Síntesis y Flashcards"
+        description="Sube tus materiales de clase y obtén un resumen automático y tarjetas de estudio con repetición espaciada."
+        actions={
+          activeDoc && (
+            <Button
+              variant="ghost"
+              size="sm"
+              rightIcon={<ArrowUpRight size={13} />}
+              onClick={() => setActiveDocId(null)}
+            >
+              Limpiar selección
+            </Button>
+          )
+        }
+      />
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-4">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
           <DocumentUploader onUpload={handleUpload} loading={loading} />
-          <div>
-            <h2 className="text-sm font-semibold text-ink-700 mb-3 uppercase tracking-wider">
-              Mis documentos
+          <section aria-labelledby="docs-heading">
+            <h2
+              id="docs-heading"
+              className="eyebrow mb-3 inline-flex items-center gap-1.5"
+            >
+              <FileText size={12} /> Mis documentos · {documents.length}
             </h2>
             <DocumentList
               documents={documents}
               summaries={summaries}
               flashcardsByDoc={flashcardsByDoc as Record<string, unknown[]>}
+              activeDocId={activeDocId}
+              onViewSummary={onViewSummary}
               onGenerateSummary={onGenerateSummary}
               onGenerateFlashcards={onGenerateFlashcards}
               loadingId={loadingId}
             />
+          </section>
+        </div>
+
+        <aside id="summary-panel" className="lg:col-span-1">
+          <div className="sticky top-20">
+            {activeSummary ? (
+              <SummaryView summary={activeSummary} />
+            ) : (
+              <EmptyState
+                title="Aún no hay resumen"
+                description={
+                  activeDoc
+                    ? `Pulsa "Generar resumen" en ${activeDoc.nombre}.`
+                    : 'Selecciona un documento y genera un resumen para visualizarlo aquí.'
+                }
+                icon={<Sparkles size={20} strokeWidth={1.5} />}
+                tone="iris"
+              />
+            )}
           </div>
-        </div>
-        <div className="lg:col-span-1">
-          {activeSummary ? (
-            <SummaryView summary={activeSummary} />
-          ) : (
-            <div className="card-padded text-center">
-              <p className="text-sm text-ink-500">
-                Selecciona un documento y genera un resumen para visualizarlo aquí.
-              </p>
-            </div>
-          )}
-        </div>
+        </aside>
       </div>
     </div>
   );
